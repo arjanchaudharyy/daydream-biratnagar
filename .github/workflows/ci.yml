@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # The server routes import these at build time. Empty values make the
+      # routes skip Airtable and geocoding, which is enough to build.
+      AIRTABLE_API_KEY: ""
+      AIRTABLE_BASE_ID: ""
+      AIRTABLE_EMAILS_TABLE: ""
+      AIRTABLE_RSVPS_TABLE: ""
+      GEOCODER_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
